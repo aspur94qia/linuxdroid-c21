@@ -1,0 +1,106 @@
+package id.linuxdroid;
+
+import android.app.Activity;
+import android.graphics.Color;
+import android.os.Bundle;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.*;
+import java.io.*;
+import java.net.Socket;
+import java.util.UUID;
+
+public class MainActivity extends Activity {
+  TextView log; Process p; volatile boolean dead;
+
+  @Override protected void onCreate(Bundle b) {
+    super.onCreate(b);
+    log = new TextView(this);
+    log.setTextColor(Color.WHITE);
+    log.setPadding(32, 64, 32, 32);
+    log.setText("LinuxDroid\n\nMenyalakan...\n");
+    ScrollView s = new ScrollView(this);
+    s.setBackgroundColor(Color.BLACK);
+    s.addView(log);
+    setContentView(s);
+    new Thread(this::boot).start();
+  }
+
+  void say(String t) { runOnUiThread(() -> log.append(t + "\n")); }
+
+  void copy(String name, File to) throws IOException {
+    try (InputStream i = getAssets().open(name); OutputStream o = new FileOutputStream(to)) {
+      byte[] buf = new byte[65536];
+      int n;
+      while ((n = i.read(buf)) > 0) o.write(buf, 0, n);
+    }
+  }
+
+  void drain(Process x) {
+    try (BufferedReader r = new BufferedReader(new InputStreamReader(x.getInputStream()))) {
+      String l;
+      while ((l = r.readLine()) != null) say(l);
+    } catch (IOException e) { say(e.toString()); }
+  }
+
+  void boot() {
+    try {
+      File root = new File(getFilesDir(), "desktop");
+      File ok = new File(getFilesDir(), "desktop.ok");
+      if (!ok.exists()) {
+        say("Memasang sistem (sekali saja, beberapa menit)...");
+        root.mkdirs();
+        File tar = new File(getCacheDir(), "r.tar.gz");
+        copy("rootfs.bin", tar);
+        Process t = new ProcessBuilder("/system/bin/tar", "-xzf", tar.getPath(), "-C", root.getPath())
+            .redirectErrorStream(true).start();
+        drain(t);
+        t.waitFor();
+        tar.delete();
+        if (!new File(root, "usr/bin/Xvnc").exists()) { say("Ekstrak gagal."); return; }
+        ok.createNewFile();
+      }
+      File proot = new File(getFilesDir(), "proot");
+      copy("proot", proot);
+      proot.setExecutable(true);
+      copy("start.sh", new File(root, "start.sh"));
+      File shm = new File(getCacheDir(), "shm");
+      shm.mkdirs();
+      new File(root, "dev").mkdirs();
+      String pw = UUID.randomUUID().toString().substring(0, 8);
+      ProcessBuilder pb = new ProcessBuilder(proot.getPath(), "-0", "-r", root.getPath(),
+          "-b", "/dev", "-b", "/proc", "-b", "/sys", "-b", shm.getPath() + ":/dev/shm",
+          "-w", "/root", "/bin/sh", "/start.sh");
+      pb.environment().remove("LD_PRELOAD");
+      pb.environment().put("PROOT_TMP_DIR", getCacheDir().getPath());
+      pb.environment().put("PROOT_NO_SECCOMP", "1");
+      pb.environment().put("PW", pw);
+      pb.environment().put("PATH", "/usr/sbin:/usr/bin:/sbin:/bin");
+      p = pb.redirectErrorStream(true).start();
+      new Thread(() -> drain(p)).start();
+      for (int i = 0; i < 180 && !dead; i++) {
+        try (Socket so = new Socket("127.0.0.1", 6080)) {
+          runOnUiThread(() -> show(pw));
+          return;
+        } catch (IOException e) { Thread.sleep(1000); }
+      }
+      say("Desktop tidak menyala. Kirim tulisan di layar ini.");
+    } catch (Exception e) { say("ERROR: " + e); }
+  }
+
+  void show(String pw) {
+    if (dead) return;
+    WebView w = new WebView(this);
+    w.getSettings().setJavaScriptEnabled(true);
+    w.getSettings().setDomStorageEnabled(true);
+    w.setWebViewClient(new WebViewClient());
+    setContentView(w);
+    w.loadUrl("http://127.0.0.1:6080/vnc.html?autoconnect=1&resize=scale&password=" + pw);
+  }
+
+  @Override protected void onDestroy() {
+    dead = true;
+    if (p != null) p.destroy();
+    super.onDestroy();
+  }
+}
