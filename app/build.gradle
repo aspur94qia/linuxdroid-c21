@@ -2,5 +2,6 @@ plugins { id 'com.android.application' }
 android {
   namespace 'id.linuxdroid'
   compileSdk 34
+  androidResources { noCompress 'bin' }
   defaultConfig { applicationId 'id.linuxdroid'; minSdk 26; targetSdk 28; versionCode 3; versionName '3.0' }
 }
