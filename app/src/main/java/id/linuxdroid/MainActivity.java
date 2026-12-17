@@ -18,7 +18,7 @@ public class MainActivity extends Activity {
     log = new TextView(this);
     log.setTextColor(Color.WHITE);
     log.setPadding(32, 64, 32, 32);
-    log.setText("UbuntuDroid\n\nMenyalakan...\n");
+    log.setText("LinuxDroid\n\nMenyalakan...\n");
     ScrollView s = new ScrollView(this);
     s.setBackgroundColor(Color.BLACK);
     s.addView(log);
@@ -57,7 +57,7 @@ public class MainActivity extends Activity {
         drain(t);
         t.waitFor();
         tar.delete();
-        if (!new File(root, "usr/bin/Xtigervnc").exists()) { say("Ekstrak gagal."); return; }
+        if (!new File(root, "usr/bin/Xvnc").exists()) { say("Ekstrak gagal."); return; }
         ok.createNewFile();
       }
       File proot = new File(getFilesDir(), "proot");
@@ -78,8 +78,8 @@ public class MainActivity extends Activity {
       pb.environment().put("PATH", "/usr/sbin:/usr/bin:/sbin:/bin");
       p = pb.redirectErrorStream(true).start();
       new Thread(() -> drain(p)).start();
-      for (int i = 0; i < 180 && !dead; i++) {
-        try (Socket so = new Socket("127.0.0.1", 6081)) {
+      for (int i = 0; i < 600 && !dead; i++) {
+        try (Socket so = new Socket("127.0.0.1", 6080)) {
           runOnUiThread(() -> show(pw));
           return;
         } catch (IOException e) { Thread.sleep(1000); }
@@ -95,7 +95,7 @@ public class MainActivity extends Activity {
     w.getSettings().setDomStorageEnabled(true);
     w.setWebViewClient(new WebViewClient());
     setContentView(w);
-    w.loadUrl("http://127.0.0.1:6081/vnc.html?autoconnect=1&resize=scale&password=" + pw);
+    w.loadUrl("http://127.0.0.1:6080/vnc.html?autoconnect=1&resize=scale&password=" + pw);
   }
 
   @Override protected void onDestroy() {

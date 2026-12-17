@@ -12,22 +12,19 @@ jobs:
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.7' }
-      - name: Rakit Ubuntu
+      - name: Rakit sistem
         run: |
           set -eo pipefail
           D=$PWD/app/src/main/assets
           mkdir -p $D /tmp/r
-          docker run --platform linux/arm64 --name ubuntu ubuntu:24.04 bash -c 'export DEBIAN_FRONTEND=noninteractive; apt-get update && apt-get install -y --no-install-recommends xfce4 xfce4-terminal dbus-x11 tigervnc-standalone-server tigervnc-tools novnc websockify fonts-dejavu adwaita-icon-theme yaru-theme-gtk yaru-theme-icon ca-certificates && apt-get clean'
-          docker export ubuntu -o /tmp/r.tar
+          docker run --platform linux/arm64 --name rootfs alpine:3.21 sh -c 'apk add --no-cache tigervnc novnc websockify openbox tint2 pcmanfm xterm font-dejavu adwaita-icon-theme && apk add --no-cache -X https://dl-cdn.alpinelinux.org/alpine/edge/community proot-static'
+          docker export rootfs -o /tmp/r.tar
           sudo tar -xf /tmp/r.tar -C /tmp/r
           sudo tar --hard-dereference --exclude='./dev/*' -czf $D/rootfs.bin -C /tmp/r .
-          sudo chown $USER $D/rootfs.bin
+          sudo cp /tmp/r/usr/bin/proot.static $D/proot
+          sudo chown $USER $D/rootfs.bin $D/proot
           cp start.sh $D/
-          docker run --rm --platform linux/arm64 -v $D:/o alpine:edge sh -c 'apk add --no-cache proot-static && cp /usr/bin/proot.static /o/proot'
-          sudo chown $USER $D/proot
-          ls -lh $D
       - run: gradle assembleDebug --no-daemon
-      - name: Release
-        env:
+      - env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create v${{ github.run_number }} app/build/outputs/apk/debug/app-debug.apk -t UbuntuDroid -n "APK UbuntuDroid"
+        run: gh release create v${{ github.run_number }} app/build/outputs/apk/debug/app-debug.apk -t LinuxDroid -n "APK LinuxDroid ringan"

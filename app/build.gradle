@@ -3,5 +3,5 @@ android {
   namespace 'id.linuxdroid'
   compileSdk 34
   androidResources { noCompress 'bin' }
-  defaultConfig { applicationId 'id.ubuntudroid'; minSdk 26; targetSdk 28; versionCode 4; versionName '4.0' }
+  defaultConfig { applicationId 'id.linuxdroid'; minSdk 26; targetSdk 28; versionCode 5; versionName '5.0' }
 }
