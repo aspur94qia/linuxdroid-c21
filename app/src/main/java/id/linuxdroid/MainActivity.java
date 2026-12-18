@@ -63,6 +63,12 @@ public class MainActivity extends Activity {
       File proot = new File(getFilesDir(), "proot");
       copy("proot", proot);
       proot.setExecutable(true);
+      File lib = new File(getFilesDir(), "lib");
+      lib.mkdirs();
+      copy("libtalloc.so.2", new File(lib, "libtalloc.so.2"));
+      File loader = new File(getFilesDir(), "loader");
+      copy("loader", loader);
+      loader.setExecutable(true);
       copy("start.sh", new File(root, "start.sh"));
       File shm = new File(getCacheDir(), "shm");
       shm.mkdirs();
@@ -72,6 +78,8 @@ public class MainActivity extends Activity {
           "-b", "/dev", "-b", "/proc", "-b", "/sys", "-b", shm.getPath() + ":/dev/shm",
           "-w", "/root", "/bin/sh", "/start.sh");
       pb.environment().remove("LD_PRELOAD");
+      pb.environment().put("LD_LIBRARY_PATH", lib.getPath());
+      pb.environment().put("PROOT_LOADER", loader.getPath());
       pb.environment().put("PROOT_TMP_DIR", getCacheDir().getPath());
       pb.environment().put("PROOT_NO_SECCOMP", "1");
       pb.environment().put("PW", pw);

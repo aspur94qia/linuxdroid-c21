@@ -22,7 +22,17 @@ jobs:
           sudo tar -xf /tmp/r.tar -C /tmp/r
           sudo bash slim.sh
           sudo tar --hard-dereference --exclude='./dev/*' -czf $D/rootfs.bin -C /tmp/r .
-          sudo cp /tmp/r/usr/bin/proot.static $D/proot
+          T=https://packages.termux.dev/apt/termux-main/pool/main
+          mkdir -p /tmp/tx
+          for u in proot:p/proot libtalloc:libt/libtalloc; do
+            P=${u%%:*}; Q=${u#*:}
+            N=$(curl -fsSL $T/$Q/ | grep -o "${P}_[^\"]*aarch64\.deb" | sort -V | tail -1)
+            curl -fsSL $T/$Q/$N -o /tmp/x.deb
+            dpkg-deb -x /tmp/x.deb /tmp/tx
+          done
+          cp $(find /tmp/tx -name proot -type f | head -1) $D/proot
+          cp $(find /tmp/tx -path '*libexec/proot/loader' -type f | head -1) $D/loader
+          cp $(find /tmp/tx -name 'libtalloc.so.2*' -type f | head -1) $D/libtalloc.so.2
           sudo chown $USER $D/rootfs.bin $D/proot
           cp start.sh $D/
       - run: gradle assembleDebug --no-daemon
