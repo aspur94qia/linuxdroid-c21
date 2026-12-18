@@ -1,0 +1,10 @@
+plugins { id 'com.android.application' }
+android {
+  namespace 'id.linuxdroid'
+  compileSdk 34
+  androidResources { noCompress 'bin' }
+  defaultConfig {
+    applicationId 'id.linuxdroid'; minSdk 26; targetSdk 28
+    versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()); versionName '7.0'
+  }
+}
