@@ -17,7 +17,7 @@ jobs:
           set -eo pipefail
           D=$PWD/app/src/main/assets
           mkdir -p $D /tmp/r
-          docker run --platform linux/arm64 --name rootfs alpine:3.21 sh -c 'apk add --no-cache tigervnc novnc websockify openbox tint2 pcmanfm xterm font-dejavu adwaita-icon-theme && apk add --no-cache -X https://dl-cdn.alpinelinux.org/alpine/edge/community proot-static'
+          docker run --platform linux/arm64 -v $PWD/sigsys.c:/s.c --name rootfs alpine:3.21 sh -c 'apk add --no-cache tigervnc novnc websockify openbox tint2 pcmanfm xterm font-dejavu adwaita-icon-theme && apk add --no-cache -X https://dl-cdn.alpinelinux.org/alpine/edge/community proot-static && apk add --no-cache --virtual .b gcc musl-dev && gcc -shared -fPIC -O2 -o /usr/lib/sigsys.so /s.c && apk del .b'
           docker export rootfs -o /tmp/r.tar
           sudo tar -xf /tmp/r.tar -C /tmp/r
           sudo bash slim.sh
