@@ -65,7 +65,7 @@ public class MainActivity extends Activity {
       proot.setExecutable(true);
       File lib = new File(getFilesDir(), "lib");
       lib.mkdirs();
-      copy("libtalloc.so.2", new File(lib, "libtalloc.so.2"));
+      for (String n : getAssets().list("libs")) copy("libs/" + n, new File(lib, n));
       File loader = new File(getFilesDir(), "loader");
       copy("loader", loader);
       loader.setExecutable(true);

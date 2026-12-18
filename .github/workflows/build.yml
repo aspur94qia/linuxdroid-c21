@@ -24,7 +24,7 @@ jobs:
           sudo tar --hard-dereference --exclude='./dev/*' -czf $D/rootfs.bin -C /tmp/r .
           T=https://packages.termux.dev/apt/termux-main/pool/main
           mkdir -p /tmp/tx
-          for u in proot:p/proot libtalloc:libt/libtalloc; do
+          for u in proot:p/proot libtalloc:libt/libtalloc libandroid-shmem:liba/libandroid-shmem libandroid-support:liba/libandroid-support; do
             P=${u%%:*}; Q=${u#*:}
             N=$(curl -fsSL $T/$Q/ | grep -o "${P}_[^\"]*aarch64\.deb" | sort -V | tail -1)
             curl -fsSL $T/$Q/$N -o /tmp/x.deb
@@ -32,7 +32,10 @@ jobs:
           done
           cp $(find /tmp/tx -name proot -type f | head -1) $D/proot
           cp $(find /tmp/tx -path '*libexec/proot/loader' -type f | head -1) $D/loader
-          cp $(find /tmp/tx -name 'libtalloc.so.2*' -type f | head -1) $D/libtalloc.so.2
+          mkdir -p $D/libs
+          cp $(find /tmp/tx -name 'libtalloc.so.2*' -type f | head -1) $D/libs/libtalloc.so.2
+          cp $(find /tmp/tx -name 'libandroid-shmem.so' -type f | head -1) $D/libs/libandroid-shmem.so
+          cp $(find /tmp/tx -name 'libandroid-support.so' -type f | head -1) $D/libs/libandroid-support.so
           sudo chown $USER $D/rootfs.bin $D/proot
           cp start.sh $D/
       - run: gradle assembleDebug --no-daemon
