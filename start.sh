@@ -1,6 +1,21 @@
 unset LD_LIBRARY_PATH PROOT_LOADER
 export DISPLAY=:1 HOME=/root PYTHONUNBUFFERED=1 LD_PRELOAD=/usr/lib/sigsys.so
 A=/usr/share/applications
+mkdir -p /opt/mt5 /usr/local/bin
+cat > /usr/local/bin/mt5 <<'MT5'
+#!/bin/sh
+exec /bin/sh /opt/mt5/mt5-launch.sh
+MT5
+chmod +x /usr/local/bin/mt5
+cat > "$A/mt5.desktop" <<'DESKTOP'
+[Desktop Entry]
+Type=Application
+Name=MetaTrader 5
+Comment=MT5 desktop via Wine and Box64
+Exec=/usr/local/bin/mt5
+Icon=applications-internet
+Terminal=false
+DESKTOP
 mkdir -p /tmp/.X11-unix /root/Desktop /root/.config/openbox /root/.config/tint2 /usr/local/bin
 rm -f /tmp/.X1-lock /tmp/.X11-unix/X1
 echo "nameserver 8.8.8.8" > /etc/resolv.conf
@@ -20,7 +35,7 @@ chmod +x /usr/local/bin/ffox
 printf '[Desktop Entry]\nType=Application\nName=Firefox\nIcon=firefox\nExec=/usr/local/bin/ffox %%u\n' > $A/ffox.desktop
 
 APPS=""
-for f in ffox xterm pcmanfm mousepad galculator netsurf-gtk netsurf; do
+for f in mt5 ffox xterm pcmanfm mousepad galculator netsurf-gtk netsurf; do
   [ -f $A/$f.desktop ] && APPS="$APPS $f"
 done
 echo "aplikasi:$APPS"
