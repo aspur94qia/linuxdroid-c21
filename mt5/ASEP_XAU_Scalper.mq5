@@ -29,7 +29,7 @@ double MacdValue(const int handle,const int shift)
 {
    double v[];
    ArraySetAsSeries(v,true);
-   if(CopyBuffer(handle,0,shift,1,v)!=1) return EMPTY_VALUE;
+   if(CopyBuffer(handle,1,shift,1,v)!=1) return EMPTY_VALUE;
    return v[0];
 }
 
