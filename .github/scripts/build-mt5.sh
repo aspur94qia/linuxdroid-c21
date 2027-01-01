@@ -3,7 +3,7 @@ set -euxo pipefail
 D="$PWD/app/src/main/assets"
 R="$PWD/app/build/outputs"
 mkdir -p "$D/libs" "$R" /tmp/r /tmp/tx /tmp/wine64
-docker run --platform linux/arm64 --name rootfs -v "$PWD/sigsys.c:/s.c" alpine:3.21 sh -c 'apk add --no-cache tigervnc novnc websockify openbox font-dejavu && apk add --no-cache --virtual .b gcc musl-dev && gcc -shared -fPIC -O2 -o /usr/lib/sigsys.so /s.c && apk del .b'
+docker run --platform linux/arm64 --name rootfs -v "$PWD/sigsys.c:/s.c" alpine:3.21 sh -c 'apk add --no-cache tigervnc novnc websockify openbox font-dejavu curl && apk add --no-cache --virtual .b gcc musl-dev && gcc -shared -fPIC -O2 -o /usr/lib/sigsys.so /s.c && apk del .b'
 docker export rootfs -o /tmp/r.tar
 sudo tar -xf /tmp/r.tar -C /tmp/r
 docker rm rootfs
