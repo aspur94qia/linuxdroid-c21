@@ -15,7 +15,7 @@ sudo rm -rf /tmp/wine64/usr/share/doc /tmp/wine64/usr/share/man /tmp/wine64/var/
 sudo mkdir -p /tmp/r/opt/wine64 /tmp/r/opt/mt5 /tmp/r/usr/local/bin /tmp/r/opt/scalper
 sudo cp -a /tmp/wine64/. /tmp/r/opt/wine64/
 docker run --platform linux/arm64 --rm -v "$PWD/app/src/main/assets:/out" alpine:3.21 sh -euxc '
-  apk add --no-cache git cmake make gcc g++ musl-dev linux-headers argp-standalone musl-obstack musl-fts libucontext musl-legacy-error
+  apk add --no-cache git cmake make gcc g++ musl-dev linux-headers argp-standalone musl-obstack musl-fts libucontext musl-legacy-error musl-obstack-dev musl-fts-dev libucontext-dev
   git clone --depth 1 https://github.com/ptitSeb/box64.git /tmp/box64
   cmake -S /tmp/box64 -B /tmp/box64/build -DARM64=ON -DARM_DYNAREC=ON -DBAD_SIGNAL=ON -DCMAKE_BUILD_TYPE=Release
   cmake --build /tmp/box64/build --parallel 2
