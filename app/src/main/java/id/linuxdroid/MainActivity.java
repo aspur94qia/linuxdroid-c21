@@ -98,17 +98,17 @@ public class MainActivity extends Activity {
       if (up()) { runOnUiThread(() -> show(pw)); return; }
       File root = new File(getFilesDir(), "desktop");
       File ok = new File(getFilesDir(), "desktop.ok7");
-      if (!ok.exists()) {
-        say("Memasang sistem (sekali saja, beberapa menit)...");
+      if (!ok.exists() || !new File(root, "usr/bin/Xvnc").exists()) {
+        say("Menyiapkan Linux + Wine + Box64 (diunduh sekali)...");
         root.mkdirs();
-        File tar = new File(getCacheDir(), "r.tar.gz");
-        copy0("rootfs.bin", tar);
+        File tar = new File(getCacheDir(), "runtime.tar.gz");
+        downloadRuntime(tar);
         Process t = new ProcessBuilder("/system/bin/tar", "-xzf", tar.getPath(), "-C", root.getPath())
             .redirectErrorStream(true).start();
         drain(t);
-        t.waitFor();
+        int extractCode = t.waitFor();
         tar.delete();
-        if (!new File(root, "usr/bin/Xvnc").exists()) { say("Ekstrak gagal."); return; }
+        if (extractCode != 0 || !new File(root, "usr/bin/Xvnc").exists()) { say("Ekstrak runtime gagal."); return; }
         ok.createNewFile();
       }
       File proot = new File(getFilesDir(), "proot");
