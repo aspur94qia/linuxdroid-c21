@@ -21,10 +21,13 @@ docker run --platform linux/arm64 --rm -v "$PWD/app/src/main/assets:/out" alpine
   cmake --build /tmp/box64/build --parallel 2
   B=$(find /tmp/box64 -type f -name box64 -perm -111 | head -1)
   test -n "$B"
-  cp "$B" /out/box64\n  cp -a /tmp/box64/x64lib /out/box64-x86_64-linux-gnu
+  cp "$B" /out/box64
+  cp -a /tmp/box64/x64lib /out/box64-x86_64-linux-gnu
 '
 sudo install -m 755 "$D/box64" /tmp/r/usr/local/bin/box64
-sudo rm "$D/box64"
+sudo mkdir -p /tmp/r/usr/lib/box64-x86_64-linux-gnu
+sudo cp -a "$D/box64-x86_64-linux-gnu/." /tmp/r/usr/lib/box64-x86_64-linux-gnu/
+sudo rm -rf "$D/box64" "$D/box64-x86_64-linux-gnu"
 sudo cp mt5/ASEP_XAU_Scalper.mq5 mt5/mt5-launch.sh /tmp/r/opt/mt5/
 sudo chmod 755 /tmp/r/opt/mt5/mt5-launch.sh
 sudo cp scalper/bot.py scalper/run-paper.sh /tmp/r/opt/scalper/
