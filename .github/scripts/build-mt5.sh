@@ -17,6 +17,10 @@ sudo cp -a /tmp/wine64/. /tmp/r/opt/wine64/
 docker run --platform linux/arm64 --rm -v "$PWD/app/src/main/assets:/out" alpine:3.21 sh -euxc '
   apk add --no-cache python3 git cmake make gcc g++ musl-dev linux-headers argp-standalone musl-obstack musl-fts libucontext musl-legacy-error musl-obstack-dev musl-fts-dev libucontext-dev
   git clone --depth 1 https://github.com/ptitSeb/box64.git /tmp/box64
+  # Alpine uses musl, which does not expose glibc rwlock-kind extensions.
+  sed -i "s/int kind = PTHREAD_RWLOCK_DEFAULT_NP;/int kind = 0;/" /tmp/box64/src/libtools/threads32.c
+  sed -i "/pthread_rwlockattr_getkind_np(attr, \\&kind);/i\\        #ifdef __GLIBC__" /tmp/box64/src/libtools/threads32.c
+  sed -i "/pthread_rwlockattr_getkind_np(attr, \\&kind);/a\\        #endif" /tmp/box64/src/libtools/threads32.c
   cmake -S /tmp/box64 -B /tmp/box64/build -DARM64=ON -DARM_DYNAREC=ON -DBAD_SIGNAL=ON -DCMAKE_BUILD_TYPE=Release
   cmake --build /tmp/box64/build --parallel 2
   B=$(find /tmp/box64 -type f -name box64 -perm -111 | head -1)
