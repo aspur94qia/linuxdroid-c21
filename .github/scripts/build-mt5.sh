@@ -16,18 +16,18 @@ sudo rm -rf /tmp/wine64/usr/share/doc /tmp/wine64/usr/share/man /tmp/wine64/var/
 sudo mkdir -p /tmp/r/opt/wine64 /tmp/r/opt/mt5 /tmp/r/usr/local/bin
 sudo cp -a /tmp/wine64/. /tmp/r/opt/wine64/
 mkdir -p "$RUNNER_TEMP/box64-source"
-docker run --platform linux/arm64 --rm -v "$RUNNER_TEMP/box64-source:/cache" -v "$D:/out" alpine:3.21 sh -euxc '
-  apk add --no-cache python3 cmake make gcc g++ musl-dev linux-headers argp-standalone musl-obstack musl-fts libucontext musl-legacy-error musl-obstack-dev musl-fts-dev libucontext-dev git
+docker run --platform linux/arm64 --rm -v "$RUNNER_TEMP/box64-source:/cache" -v "$D:/out" ubuntu:24.04 bash -euxc '
+  export DEBIAN_FRONTEND=noninteractive
+  apt-get update
+  apt-get install -y --no-install-recommends build-essential cmake git python3 pkg-config libunwind-dev libssl-dev libcurl4-openssl-dev libx11-dev libxext-dev libxrender-dev libxinerama-dev libxcursor-dev libxi-dev libxrandr-dev libxfixes-dev libxcomposite-dev libxdamage-dev libxss-dev libxtst-dev libasound2-dev libpulse-dev libudev-dev libgl-dev libvulkan-dev libwayland-dev libdbus-1-dev libfontconfig1-dev libfreetype-dev
   if [ ! -d /cache/box64/.git ]; then
     rm -rf /cache/box64
     git clone --branch v0.4.6 --depth 1 https://github.com/ptitSeb/box64.git /cache/box64
   fi
-  sed -i "s/int kind = PTHREAD_RWLOCK_DEFAULT_NP;/int kind = 0;/" /cache/box64/src/libtools/threads32.c
-  sed -i "/pthread_rwlockattr_getkind_np(attr, \\&kind);/i\\        #ifdef __GLIBC__" /cache/box64/src/libtools/threads32.c
-  sed -i "/pthread_rwlockattr_getkind_np(attr, \\&kind);/a\\        #endif" /cache/box64/src/libtools/threads32.c
+  rm -rf /cache/box64/build
   cmake -S /cache/box64 -B /cache/box64/build -DARM64=ON -DARM_DYNAREC=ON -DBAD_SIGNAL=ON -DCMAKE_BUILD_TYPE=Release
   cmake --build /cache/box64/build --parallel 2
-  B=$(find /cache/box64 -type f -name box64 -perm -111 | head -1)
+  B=$(find /cache/box64/build -type f -name box64 -perm -111 | head -1)
   test -n "$B"
   cp "$B" /out/box64
   cp -a /cache/box64/x64lib /out/box64-x86_64-linux-gnu
