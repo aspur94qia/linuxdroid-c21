@@ -15,13 +15,13 @@ sudo rm -rf /tmp/wine64/usr/share/doc /tmp/wine64/usr/share/man /tmp/wine64/var/
 sudo mkdir -p /tmp/r/opt/wine64 /tmp/r/opt/mt5 /tmp/r/usr/local/bin /tmp/r/opt/scalper
 sudo cp -a /tmp/wine64/. /tmp/r/opt/wine64/
 docker run --platform linux/arm64 --rm -v "$PWD/app/src/main/assets:/out" alpine:3.21 sh -euxc '
-  apk add --no-cache git cmake make gcc g++ musl-dev linux-headers
+  apk add --no-cache git cmake make gcc g++ musl-dev linux-headers argp-standalone musl-obstack musl-fts libucontext musl-legacy-error
   git clone --depth 1 https://github.com/ptitSeb/box64.git /tmp/box64
-  cmake -S /tmp/box64 -B /tmp/box64/build -DARM_DYNAREC=ON -DBAD_SIGNAL=ON -DCMAKE_BUILD_TYPE=Release
+  cmake -S /tmp/box64 -B /tmp/box64/build -DARM64=ON -DARM_DYNAREC=ON -DBAD_SIGNAL=ON -DCMAKE_BUILD_TYPE=Release
   cmake --build /tmp/box64/build --parallel 2
   B=$(find /tmp/box64 -type f -name box64 -perm -111 | head -1)
   test -n "$B"
-  cp "$B" /out/box64
+  cp "$B" /out/box64\n  cp -a /tmp/box64/x64lib /out/box64-x86_64-linux-gnu
 '
 sudo install -m 755 "$D/box64" /tmp/r/usr/local/bin/box64
 sudo rm "$D/box64"
