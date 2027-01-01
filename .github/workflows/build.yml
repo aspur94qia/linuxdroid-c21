@@ -17,9 +17,12 @@ jobs:
           set -eo pipefail
           D=$PWD/app/src/main/assets
           mkdir -p $D/libs /tmp/r /tmp/tx
-          docker run --platform linux/arm64 -v $PWD/sigsys.c:/s.c --name rootfs alpine:3.21 sh -c 'apk add --no-cache tigervnc novnc websockify openbox tint2 pcmanfm xterm font-dejavu adwaita-icon-theme && for p in mousepad galculator netsurf firefox; do apk add --no-cache $p || true; done && apk add --no-cache --virtual .b gcc musl-dev && gcc -shared -fPIC -O2 -o /usr/lib/sigsys.so /s.c && apk del .b'
+          docker run --platform linux/arm64 -v $PWD/sigsys.c:/s.c --name rootfs alpine:3.21 sh -c 'apk add --no-cache tigervnc novnc websockify openbox tint2 pcmanfm xterm font-dejavu adwaita-icon-theme python3 && for p in mousepad galculator netsurf firefox; do apk add --no-cache $p || true; done && apk add --no-cache --virtual .b gcc musl-dev && gcc -shared -fPIC -O2 -o /usr/lib/sigsys.so /s.c && apk del .b'
           docker export rootfs -o /tmp/r.tar
           sudo tar -xf /tmp/r.tar -C /tmp/r
+          sudo mkdir -p /tmp/r/opt/scalper
+          sudo cp scalper/bot.py scalper/run-paper.sh /tmp/r/opt/scalper/
+          sudo chmod +x /tmp/r/opt/scalper/bot.py /tmp/r/opt/scalper/run-paper.sh
           sudo bash slim.sh
           sudo tar --hard-dereference --exclude='./dev/*' -czf $D/rootfs.bin -C /tmp/r .
           sudo chown $USER $D/rootfs.bin
@@ -40,4 +43,4 @@ jobs:
       - run: gradle assembleDebug --no-daemon
       - env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create v${{ github.run_number }} app/build/outputs/apk/debug/app-debug.apk -t LinuxDroid -n "APK LinuxDroid"
+        run: gh release create v${{ github.run_number }} app/build/outputs/apk/debug/app-debug.apk -t "Local Scalper ARM64" -n "APK Local Scalper (paper mode)"
