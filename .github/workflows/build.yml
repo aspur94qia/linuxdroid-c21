@@ -3,6 +3,9 @@ on:
   push:
     branches:
       - mt5-local-arm64
+concurrency:
+  group: mt5-local-arm64-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: write
 jobs:
