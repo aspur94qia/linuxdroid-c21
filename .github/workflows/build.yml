@@ -28,4 +28,4 @@ jobs:
       - name: Publish experimental APK
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "mt5-v${{ github.run_number }}" app/build/outputs/apk/debug/app-debug.apk --title "MT5 Local ARM64 - Wine + Box64" --notes "Experimental ARM64 build with local Linux desktop, Box64 and x86_64 Wine. First launch downloads the official MT5 installer. Includes ASEP XAUUSD H1/M5 MACD EA source. Live operation must be validated on device." --prerelease
+        run: gh release create "mt5-v${{ github.run_number }}" app/build/outputs/apk/debug/app-debug.apk app/build/outputs/runtime.tar.gz --title "MT5 Local ARM64 - APK launcher + runtime" --notes "Experimental ARM64 build. The APK is a small launcher; runtime.tar.gz contains Linux, Box64 and x86_64 Wine and is downloaded automatically on first launch. MT5 installer is downloaded on first launch. Includes ASEP XAUUSD H1/M5 MACD EA source. Live operation must be validated on device." --prerelease
