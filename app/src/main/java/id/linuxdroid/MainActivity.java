@@ -8,7 +8,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.*;
 import java.io.*;
-import java.net.Socket;
+import java.net.*;
 import java.util.UUID;
 
 public class MainActivity extends Activity {
@@ -61,6 +61,36 @@ public class MainActivity extends Activity {
   }
 
   boolean up() { try (Socket s = new Socket("127.0.0.1", 6080)) { return true; } catch (IOException e) { return false; } }
+
+
+  void downloadRuntime(File dest) throws Exception {
+    String tag = "mt5-v" + BuildConfig.VERSION_CODE;
+    URL url = new URL("https://github.com/aspur94qia/linuxdroid-c21/releases/download/" + tag + "/runtime.tar.gz");
+    HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+    conn.setConnectTimeout(20000);
+    conn.setReadTimeout(30000);
+    conn.setInstanceFollowRedirects(true);
+    conn.setRequestProperty("User-Agent", "LinuxDroid-MT5");
+    int code = conn.getResponseCode();
+    if (code != 200) throw new IOException("Unduh runtime gagal: HTTP " + code);
+    File tmp = new File(dest.getPath() + ".part");
+    try (InputStream in = conn.getInputStream(); OutputStream out = new FileOutputStream(tmp)) {
+      byte[] b = new byte[131072];
+      int n;
+      long total = 0;
+      int last = -1;
+      int expected = conn.getContentLength();
+      while ((n = in.read(b)) != -1) {
+        out.write(b, 0, n);
+        total += n;
+        if (expected > 0) {
+          int pct = (int)(total * 100 / expected);
+          if (pct >= last + 5) { last = pct; say("Unduh runtime: " + pct + "%"); }
+        }
+      }
+    } finally { conn.disconnect(); }
+    if (!tmp.renameTo(dest)) throw new IOException("Gagal menyimpan runtime");
+  }
 
   void boot() {
     try {
