@@ -19,7 +19,7 @@ mkdir -p "$RUNNER_TEMP/box64-source"
 docker run --platform linux/arm64 --rm -v "$RUNNER_TEMP/box64-source:/cache" -v "$D:/out" ubuntu:24.04 bash -euxc '
   export DEBIAN_FRONTEND=noninteractive
   apt-get update
-  apt-get install -y --no-install-recommends build-essential cmake git python3 pkg-config libunwind-dev libssl-dev libcurl4-openssl-dev libx11-dev libxext-dev libxrender-dev libxinerama-dev libxcursor-dev libxi-dev libxrandr-dev libxfixes-dev libxcomposite-dev libxdamage-dev libxss-dev libxtst-dev libasound2-dev libpulse-dev libudev-dev libgl-dev libvulkan-dev libwayland-dev libdbus-1-dev libfontconfig1-dev libfreetype-dev
+  apt-get install -y --no-install-recommends ca-certificates build-essential cmake git python3 pkg-config libunwind-dev libssl-dev libcurl4-openssl-dev libx11-dev libxext-dev libxrender-dev libxinerama-dev libxcursor-dev libxi-dev libxrandr-dev libxfixes-dev libxcomposite-dev libxdamage-dev libxss-dev libxtst-dev libasound2-dev libpulse-dev libudev-dev libgl-dev libvulkan-dev libwayland-dev libdbus-1-dev libfontconfig1-dev libfreetype-dev
   if [ ! -d /cache/box64/.git ]; then
     rm -rf /cache/box64
     git clone --branch v0.4.6 --depth 1 https://github.com/ptitSeb/box64.git /cache/box64
