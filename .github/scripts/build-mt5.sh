@@ -15,7 +15,8 @@ test -x /tmp/wine64/usr/bin/wine64
 sudo rm -rf /tmp/wine64/usr/share/doc /tmp/wine64/usr/share/man /tmp/wine64/var/cache/apk
 sudo mkdir -p /tmp/r/opt/wine64 /tmp/r/opt/mt5 /tmp/r/usr/local/bin
 sudo cp -a /tmp/wine64/. /tmp/r/opt/wine64/
-docker run --platform linux/arm64 --rm -v "$RUNNER_TEMP/box64-source:/cache/box64" -v "$D:/out" alpine:3.21 sh -euxc '
+mkdir -p "$RUNNER_TEMP/box64-source"
+docker run --platform linux/arm64 --rm -v "$RUNNER_TEMP/box64-source:/cache" -v "$D:/out" alpine:3.21 sh -euxc '
   apk add --no-cache cmake make gcc g++ musl-dev linux-headers argp-standalone musl-obstack musl-fts libucontext musl-legacy-error musl-obstack-dev musl-fts-dev libucontext-dev git
   if [ ! -d /cache/box64/.git ]; then
     rm -rf /cache/box64
